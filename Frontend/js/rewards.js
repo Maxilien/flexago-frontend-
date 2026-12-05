@@ -27,7 +27,7 @@
   async function share(code, amount, note) {
     const text =
       `Join me on FlexaGo. Use my code ${code} when you sign up, ` +
-      `and we both get ${money(amount)} after your first delivery. https://flexagoo.com`;
+      `and we both get ${money(amount)} after your first delivery. https://getflexago.com`;
 
     try {
       if (navigator.share) {

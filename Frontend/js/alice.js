@@ -49,7 +49,7 @@
 
   const SIGNUP = "";
   const SUPPORT = `📧 <a href="mailto:support@flexagoo.com">support@flexagoo.com</a>`;
-  const WAITLIST = `Join the waitlist at the bottom of <a href="https://www.flexagoo.com/#siteFooter">flexagoo.com</a> and we'll tell you when we reach your city. 📬`;
+  const WAITLIST = `Join the waitlist at the bottom of <a href="https://www.getflexago.com/#siteFooter">getflexago.com</a> and we'll tell you when we reach your city. 📬`;
 
   const flow = {
 
