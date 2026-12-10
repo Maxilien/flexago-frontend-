@@ -223,10 +223,14 @@
     return Boolean(user.emailVerified && user.phoneVerified && user.identityVerified);
   }
 
-  // Travelers can't take jobs until Checkr clears them. Senders don't need a check.
+  // Travelers can browse jobs before Checkr clears them; the check starts
+  // when they accept their first job. A check that didn't clear keeps them
+  // on the background check page. Senders don't need a check.
+  const BACKGROUND_FAILED = ["consider", "suspended", "pre_adverse_action", "post_adverse_action"];
+
   function needsBackgroundCheck(user) {
     if (user.role !== "traveler") return false;
-    if (user.background_status === "clear") return false;
+    if (!BACKGROUND_FAILED.includes(user.background_status)) return false;
 
     go("background-check");
     return true;

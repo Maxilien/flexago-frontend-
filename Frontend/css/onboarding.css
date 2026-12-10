@@ -54,3 +54,6 @@ footer.site-footer a { color: inherit; margin: 0 8px; }
   .top-nav-title-sub { display: none; }
   .card { padding: 20px 16px; }
 }
+
+.bg-back { margin-top: 14px; text-align: center; }
+.bg-back a { color: inherit; opacity: .8; }

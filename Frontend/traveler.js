@@ -371,12 +371,15 @@ async function acceptJob(jobId) {
 
     if (!res.ok || json.success === false) {
       console.error("Accept failed:", json.error || json.message);
-      alert(json.error || "Failed to accept job");
 
       if (json.code === "BACKGROUND_CHECK_REQUIRED") {
-        document.querySelector('.sidebar-item[data-view="verification"]')?.click();
+        // First job: start the one-time background check now.
+        alert("Before your first job, every traveler completes a one-time background check. It keeps senders and their packages safe. We'll take you there now.");
+        Flexago.go("background-check");
+        return;
       }
 
+      alert(json.error || "Failed to accept job");
       return;
     }
 
@@ -794,6 +797,9 @@ async function loadAvailableJobs() {
 
     const data = await res.json();
     availableJobs = Array.isArray(data.data) ? data.data : [];
+    // Before the background check clears, jobs come without exact
+    // addresses or contact details.
+    window.jobsPreview = Boolean(data.preview);
 
     // Enrich jobs with real miles + payout
     await Promise.all(
@@ -847,6 +853,15 @@ function refreshJobs() {
         if (!a.onRoute && b.onRoute) return 1;
         return 0;
       });
+
+    if (window.jobsPreview && sorted.length) {
+      const note = document.createElement("div");
+      note.className = "jobs-preview-note";
+      note.innerHTML = `
+        <strong>Preview</strong>
+        <span>You're seeing jobs on your route by area. Exact addresses and sender details appear after a one-time background check, which starts when you accept your first job.</span>`;
+      availableList.appendChild(note);
+    }
 
     sorted.forEach(job => renderJobCard(job, "available", availableList));
   }

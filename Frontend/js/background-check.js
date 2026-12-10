@@ -5,12 +5,21 @@
   const title = document.getElementById("bgTitle");
   const text = document.getElementById("bgText");
   const start = document.getElementById("bgStart");
+  const back = document.getElementById("bgBack");
+
+  // Travelers can leave and keep browsing jobs; the check waits for them.
+  if (back) {
+    back.addEventListener("click", (event) => {
+      event.preventDefault();
+      Flexago.go("traveler");
+    });
+  }
   const message = document.getElementById("message");
 
   const SCREENS = {
     not_started: {
       title: "Background check",
-      text: "Every traveler on FlexaGo passes a background check. This keeps senders and their packages safe. You'll give your consent and enter your details on our partner Checkr's secure page.",
+      text: "Every traveler on FlexaGo passes a one-time background check before their first job. This keeps senders and their packages safe. You'll give your consent and enter your details on our partner Checkr's secure page.",
       button: "Start background check"
     },
     invited: {
@@ -20,7 +29,7 @@
     },
     pending: {
       title: "We're checking your background",
-      text: "This can take from a few minutes to a few days. You can close the app. It will open for you once you're cleared."
+      text: "This can take from a few minutes to a few days. You can keep browsing jobs in the meantime, and accept them once you're cleared."
     },
     canceled: {
       title: "Start your background check again",
@@ -29,7 +38,7 @@
     },
     disputed: {
       title: "Your dispute is being reviewed",
-      text: "Checkr is looking into the information you disputed. We'll open the app for you if your check clears. Questions: support@flexagoo.com."
+      text: "Checkr is looking into the information you disputed. You can accept jobs if your check clears. Questions: support@flexagoo.com."
     },
     pre_adverse_action: {
       title: "We can't give you access right now",
@@ -48,6 +57,8 @@
     text.textContent = screen.text;
     start.textContent = screen.button || "";
     start.classList.toggle("hidden", !screen.button);
+    // A check that didn't clear can't go back to browsing.
+    if (back) back.parentElement.classList.toggle("hidden", status === "blocked" || !SCREENS[status] || ["consider", "suspended", "pre_adverse_action", "post_adverse_action"].includes(status));
   }
 
   async function goToApp() {
