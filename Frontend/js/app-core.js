@@ -557,7 +557,7 @@
         const key = `flexagoLaunchBanner:${info.date || "soon"}`;
         if (read(key) === "closed") return;
 
-        const cities = info.cities && info.cities.length ? info.cities : ["Austin", "Houston", "San Antonio", "Dallas–Fort Worth"];
+        const cities = info.cities && info.cities.length ? info.cities : ["Texas"];
         const list = cities.length > 1 ? `${cities.slice(0, -1).join(", ")} and ${cities[cities.length - 1]}` : cities[0];
         let when = "soon";
         if (info.date) {
