@@ -540,6 +540,49 @@
     if (target) pickPhotoFor(target, button.dataset.camera);
   });
 
+  // Launch banner on the traveler and sender dashboards. The admin sets the
+  // date in the dashboard; until then it says "launching soon". Hidden once
+  // FlexaGo is live, or after the user closes it for that date.
+  function addLaunchBanner() {
+    const area = document.querySelector(".content-area");
+    const role = /traveler/i.test(location.pathname) ? "traveler" : /sender/i.test(location.pathname) ? "sender" : null;
+    if (!area || !role) return;
+
+    fetch(`${API}/api/launch`)
+      .then((res) => res.json())
+      .then((json) => {
+        const info = json && json.success ? json.data : null;
+        if (!info || info.live) return;
+
+        const key = `flexagoLaunchBanner:${info.date || "soon"}`;
+        if (read(key) === "closed") return;
+
+        const cities = info.cities && info.cities.length ? info.cities : ["Austin", "Houston", "San Antonio", "Dallas–Fort Worth"];
+        const list = cities.length > 1 ? `${cities.slice(0, -1).join(", ")} and ${cities[cities.length - 1]}` : cities[0];
+        let when = "soon";
+        if (info.date) {
+          const [y, m, d] = info.date.split("-").map(Number);
+          when = `on ${new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" })}`;
+        }
+
+        const bar = document.createElement("div");
+        bar.className = "launch-banner";
+        bar.setAttribute("role", "status");
+        bar.innerHTML = `<span class="launch-banner-dot" aria-hidden="true"></span><p></p><button type="button" aria-label="Close">×</button>`;
+        bar.querySelector("p").textContent =
+          `FlexaGo officially launches in ${list} ${when}. You're a founding ${role}: we'll email you when we launch.`;
+        bar.querySelector("button").addEventListener("click", () => {
+          try { localStorage.setItem(key, "closed"); } catch (e) {}
+          bar.remove();
+        });
+        area.insertBefore(bar, area.firstChild);
+      })
+      .catch(() => {});
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addLaunchBanner);
+  else addLaunchBanner();
+
   window.Flexago = {
     API,
     isNative,
